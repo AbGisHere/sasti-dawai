@@ -9,7 +9,7 @@
 | Criterion (weight) | Where Sasti Dawai delivers |
 |---|---|
 | **Bharat Impact (30%)** | Built for India's chronic patients and their caregivers: handwritten Indian Rx shorthand (`1-0-1`, BD, HS, "khane ke baad"), 245,366 Indian brand variants, the official PMBJP list of 1,815 generics. Example: Telma 40 at ₹245/30 vs Jan Aushadhi Telmisartan 40 mg at ₹12.38/10. One sample BP + diabetes + cholesterol prescription saves **₹458/month (~₹5,500/year)**. Mobile-first, low-vision font, "show at pharmacy counter" view. |
-| **Working AWS Build (25%)** | Live in ap-south-1 (Mumbai): Amplify Hosting → API Gateway → Lambda (Python 3.12, arm64) → Amazon Textract + DynamoDB + S3 (1-day auto-delete) + SSM Parameter Store, all defined in AWS SAM, least-privilege IAM per function, 351 automated tests. See [BUILD_SUMMARY.md](BUILD_SUMMARY.md). |
+| **Working AWS Build (25%)** | Live in ap-south-1 (Mumbai): Amplify Hosting → API Gateway → Lambda (Python 3.12, arm64) → Amazon Textract + DynamoDB + S3 (1-day auto-delete) + SSM Parameter Store, all defined in AWS SAM, least-privilege IAM per function, 351 automated tests. See [BUILD_SUMMARY.md](https://github.com/AbGisHere/sasti-dawai/blob/main/BUILD_SUMMARY.md). |
 | **Innovation (25%)** | Exact *composition-signature* matching (every salt + strength + dosage form, including SR/DR release type), so it never guesses. "AI reads, verified data decides, the patient confirms": AI only transcribes handwriting, and the patient can fix any name with autocomplete from 245k brands, then recheck. Anonymous corrections become an OCR-misread dictionary. |
 | **Demo & Storytelling (20%)** | A 3-minute demo video of the real live app: printed and handwritten prescriptions, an honest "continue as prescribed" when there's no exact match, edit and recheck, and the pharmacy counter view. |
 
@@ -60,7 +60,7 @@ health. So why do people not switch?
 
 ## Built on AWS
 
-S3, Lambda, API Gateway, Textract, DynamoDB, SSM Parameter Store, Amplify Hosting, CloudWatch, IAM and SAM, all in Mumbai (ap-south-1), within Free Tier and credits. See [BUILD_SUMMARY.md](BUILD_SUMMARY.md).
+S3, Lambda, API Gateway, Textract, DynamoDB, SSM Parameter Store, Amplify Hosting, CloudWatch, IAM and SAM, all in Mumbai (ap-south-1), within Free Tier and credits. See [BUILD_SUMMARY.md](https://github.com/AbGisHere/sasti-dawai/blob/main/BUILD_SUMMARY.md).
 
 ## Roadmap
 

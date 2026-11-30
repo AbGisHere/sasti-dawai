@@ -59,7 +59,7 @@ Fallback frontend: https://main.d2x27wsv936qyj.amplifyapp.com
 - No patient data stored; logs hold counts and step names only.
 - Only the single medicine line text plus corrected brand is logged for corrections, anonymously, with a 180-day TTL.
 - CORS limited to the app origin; secrets in SSM SecureString with KMS.
-- Details: [docs/PRIVACY.md](docs/PRIVACY.md), [docs/SAFETY.md](docs/SAFETY.md).
+- Details: [docs/PRIVACY.md](https://github.com/AbGisHere/sasti-dawai/blob/main/docs/PRIVACY.md), [docs/SAFETY.md](https://github.com/AbGisHere/sasti-dawai/blob/main/docs/SAFETY.md).
 
 ## Cost
 
@@ -68,7 +68,7 @@ Comfortably inside AWS Free Tier plus hackathon credits at demo volume. Textract
 ## Non-AWS components and why
 
 - **Google Gemini (`gemini-flash-lite-latest`)** for transcription only: fast and cheap, and good at reading handwriting where Textract confidence is low. Prompts are transcribe-only, results are capped at medium confidence, and vision-read names not found in Textract text are marked low and never substituted. The Bedrock path (Nova) is implemented as a drop-in alternative.
-- **Datasets:** Kaggle "A-Z Medicine Dataset of India" (brands) and the official PMBJP product list (generics). See [docs/DATA.md](docs/DATA.md).
+- **Datasets:** Kaggle "A-Z Medicine Dataset of India" (brands) and the official PMBJP product list (generics). See [docs/DATA.md](https://github.com/AbGisHere/sasti-dawai/blob/main/docs/DATA.md).
 - **Frontend:** React, Vite, Tailwind, Atkinson Hyperlegible font.
 
 ## What we would do next on AWS
