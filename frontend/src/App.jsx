@@ -10,6 +10,8 @@ export default function App() {
   const [stage, setStage] = useState(1)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const [userNames, setUserNames] = useState([])
+  const [ver, setVer] = useState(0)
   const lastFile = useRef(null)
   const ctrl = useRef(null)
 
@@ -23,7 +25,7 @@ export default function App() {
       const data = await analyze(file, setStage, ctrl.current.signal)
       if (data.is_prescription === false) throw new ApiError(t.errNotRx)
       if (!data.medicines?.length) throw new ApiError(t.errNoMeds)
-      setResult(data); setView('result'); window.scrollTo(0, 0)
+      setResult(data); setUserNames([]); setView('result'); window.scrollTo(0, 0)
     } catch (e) {
       if (ctrl.current.signal.aborted) return
       setError(e instanceof ApiError ? e.message : t.errServer)
@@ -33,7 +35,7 @@ export default function App() {
 
   function reset() {
     ctrl.current?.abort()
-    setResult(null); setError(''); setView('landing'); window.scrollTo(0, 0)
+    setResult(null); setUserNames([]); setError(''); setView('landing'); window.scrollTo(0, 0)
   }
 
   return (
@@ -43,7 +45,8 @@ export default function App() {
           onRetry={() => run(lastFile.current)} />
       )}
       {view === 'loading' && <Progress stage={stage} onCancel={reset} />}
-      {view === 'result' && <Result data={result} onReset={reset} />}
+      {view === 'result' && <Result key={ver} data={result} onReset={reset} userNames={userNames}
+        onUpdate={(d, names) => { setResult(d); setUserNames(names); setVer((v) => v + 1); window.scrollTo(0, 0) }} />}
     </div>
   )
 }

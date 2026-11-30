@@ -75,3 +75,42 @@ export async function analyze(file, onStage, signal) {
     clearTimeout(stageTimer)
   }
 }
+
+const MOCK_SUGGEST = [
+  { brand: 'Telma 40 Tablet', family: 'telma', composition: 'Telmisartan 40 mg', form: 'tablet' },
+  { brand: 'Telma H Tablet', family: 'telma', composition: 'Telmisartan 40 mg + Hydrochlorothiazide 12.5 mg', form: 'tablet' },
+  { brand: 'Glycomet 500 Tablet', family: 'glycomet', composition: 'Metformin 500 mg', form: 'tablet' },
+  { brand: 'Thyronorm 50 Tablet', family: 'thyronorm', composition: 'Thyroxine 50 mcg', form: 'tablet' },
+  { brand: 'Pan 40 Tablet', family: 'pan', composition: 'Pantoprazole 40 mg', form: 'tablet' },
+  { brand: 'Atorva 10 Tablet', family: 'atorva', composition: 'Atorvastatin 10 mg', form: 'tablet' },
+  { brand: 'Amlong 5 Tablet', family: 'amlong', composition: 'Amlodipine 5 mg', form: 'tablet' },
+  { brand: 'Dolo 650 Tablet', family: 'dolo', composition: 'Paracetamol 650 mg', form: 'tablet' },
+]
+
+// Brand-name autocomplete. Throws on cancel (AbortError) so callers can ignore stale calls.
+export async function suggest(q, signal) {
+  if (USE_MOCK) {
+    await sleep(150)
+    const s = q.trim().toLowerCase()
+    return MOCK_SUGGEST.filter((x) => x.brand.toLowerCase().includes(s) || x.composition?.toLowerCase().includes(s)).slice(0, 8)
+  }
+  const res = await request(`${API}/suggest?q=${encodeURIComponent(q.trim())}&limit=8`, {}, 8000, signal)
+  if (!res.ok) throw new ApiError(t.errServer)
+  const j = await res.json()
+  return Array.isArray(j.suggestions) ? j.suggestions : []
+}
+
+// Re-run matching with the user's corrected medicine list. Returns a /process-shaped result.
+export async function rematch(medicines, corrections) {
+  if (USE_MOCK) {
+    await sleep(900)
+    return sample
+  }
+  const res = await request(`${API}/match`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ medicines, corrections }),
+  }, 60000)
+  if (!res.ok) throw httpError(res.status, t.errServer)
+  return await res.json()
+}
