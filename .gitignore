@@ -16,3 +16,7 @@ frontend/.env.*
 *.zip
 brag-output/
 .pytest_cache/
+.agents/
+skills-lock.json
+video/
+brag-output*/
