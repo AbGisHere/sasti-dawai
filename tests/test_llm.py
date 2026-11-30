@@ -173,3 +173,133 @@ def test_bedrock_without_model_id_returns_empty(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "bedrock")
     monkeypatch.delenv("BEDROCK_MODEL_ID", raising=False)
     assert llm.structure_lines(LINES) == []
+
+
+# ------------------------------------------------------------------ vision
+VGOOD = {"medicines": [
+    {"raw_text": "Hairfact Gympat 0-0-2 x 4 months", "brand_name": "Hairfact Gympat", "form": "tablet",
+     "dose_pattern": "0-0-2", "duration": "4 months", "confidence": "high"},
+    {"raw_text": "Ketoral shampoo", "brand_name": "Ketoral", "form": "shampoo", "confidence": "low"},
+]}
+IMG = b"\xff\xd8\xff" + b"0" * 100
+
+
+def test_vision_request_shape_no_thinking(monkeypatch):
+    monkeypatch.delenv("GEMINI_VISION_MODEL", raising=False)
+    monkeypatch.setenv("GEMINI_MODEL", "gem-text")
+    t = Mock(gem(VGOOD))
+    out = llm.transcribe_image(IMG, "image/jpeg", transport=t)
+    url, headers, body = t.calls[0]
+    assert "gem-text:generateContent" in url and headers["x-goog-api-key"] == "test-key"
+    gc = body["generationConfig"]
+    assert "thinkingConfig" not in gc and "thinkingConfig" not in json.dumps(body)
+    assert gc["responseMimeType"] == "application/json" and "responseSchema" in gc
+    inline = body["contents"][0]["parts"][0]["inline_data"]
+    assert inline["mime_type"] == "image/jpeg"
+    import base64
+    assert base64.b64decode(inline["data"]) == IMG
+    system = body["systemInstruction"]["parts"][0]["text"]
+    assert "ONLY transcribe" in system and "Never invent" in system
+    assert [m.brand_name for m in out] == ["Hairfact Gympat", "Ketoral"]
+    assert all(m.source == "vision" for m in out)
+    assert out[0].confidence == "medium" and out[1].confidence == "low"   # capped at medium
+    assert out[0].dose_pattern == "0-0-2" and out[0].duration == "4 months"
+
+
+def test_vision_model_precedence(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "gem-text")
+    monkeypatch.setenv("GEMINI_VISION_MODEL", "gem-vision")
+    t = Mock(gem(VGOOD))
+    llm.transcribe_image(IMG, "image/png", transport=t)
+    assert "gem-vision:generateContent" in t.calls[0][0]
+    monkeypatch.delenv("GEMINI_VISION_MODEL")
+    monkeypatch.delenv("GEMINI_MODEL")
+    t = Mock(gem(VGOOD))
+    llm.transcribe_image(IMG, "image/png", transport=t)
+    assert "gemini-flash-lite-latest:generateContent" in t.calls[0][0]
+
+
+def test_vision_pdf_mime_and_jpg_alias():
+    t = Mock(gem(VGOOD), gem(VGOOD))
+    llm.transcribe_image(b"%PDF-1.4 x", "application/pdf", transport=t)
+    assert t.calls[0][2]["contents"][0]["parts"][0]["inline_data"]["mime_type"] == "application/pdf"
+    llm.transcribe_image(IMG, "image/jpg", transport=t)
+    assert t.calls[1][2]["contents"][0]["parts"][0]["inline_data"]["mime_type"] == "image/jpeg"
+
+
+def test_vision_retries_once_on_invalid_json():
+    t = Mock(gem("nope {"), gem(VGOOD))
+    assert len(llm.transcribe_image(IMG, "image/jpeg", transport=t)) == 2 and len(t.calls) == 2
+    t = Mock(gem("nope"), gem("still nope"))
+    assert llm.transcribe_image(IMG, "image/jpeg", transport=t) == [] and len(t.calls) == 2
+
+
+def test_vision_timeout_and_http_errors_no_retry():
+    import socket
+    import urllib.error
+    t = Mock(socket.timeout("timed out"), gem(VGOOD))
+    assert llm.transcribe_image(IMG, "image/jpeg", transport=t) == [] and len(t.calls) == 1
+    err = urllib.error.HTTPError("u", 503, "x", {}, None)
+    t = Mock(err, gem(VGOOD))
+    assert llm.transcribe_image(IMG, "image/jpeg", transport=t) == [] and len(t.calls) == 1
+
+
+def test_vision_size_guard_and_unsupported_type():
+    t = Mock(gem(VGOOD))
+    big = b"0" * (llm.VISION_MAX_BYTES + 1)
+    assert llm.transcribe_image(big, "image/jpeg", transport=t) == []
+    assert llm.transcribe_image(IMG, "image/tiff", transport=t) == []
+    assert llm.transcribe_image(b"", "image/jpeg", transport=t) == []
+    assert t.calls == []
+
+
+def test_vision_missing_key_returns_empty(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY")
+    assert llm.transcribe_image(IMG, "image/jpeg", transport=Mock()) == []
+
+
+def test_vision_default_timeout_is_15s(monkeypatch):
+    seen = {}
+
+    class R:
+        def read(self):
+            return json.dumps(gem(VGOOD)).encode()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout=None):
+        seen["timeout"] = timeout
+        seen["body"] = json.loads(req.data)
+        return R()
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+    assert len(llm.transcribe_image(IMG, "image/jpeg")) == 2
+    assert seen["timeout"] == 15 and "thinkingConfig" not in json.dumps(seen["body"])
+    llm.structure_lines(LINES)
+    assert seen["timeout"] == 8
+
+
+def test_vision_bedrock_image_and_pdf(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "bedrock")
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "test-model")
+
+    class FakeBedrock:
+        def __init__(self):
+            self.kw = []
+
+        def converse(self, **kw):
+            self.kw.append(kw)
+            return {"output": {"message": {"content": [{"text": json.dumps(VGOOD)}]}}}
+
+    fb = FakeBedrock()
+    llm.set_bedrock_client(fb)
+    assert len(llm.transcribe_image(IMG, "image/jpeg")) == 2
+    assert fb.kw[0]["messages"][0]["content"][0]["image"]["format"] == "jpeg"
+    llm.transcribe_image(b"%PDF-1.4", "application/pdf")
+    assert fb.kw[1]["messages"][0]["content"][0]["document"]["format"] == "pdf"
+    monkeypatch.delenv("BEDROCK_MODEL_ID")
+    assert llm.transcribe_image(IMG, "image/jpeg") == [] and len(fb.kw) == 2

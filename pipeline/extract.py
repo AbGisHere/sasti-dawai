@@ -1,4 +1,11 @@
-"""Step 1 orchestrator: OCR -> rule parser -> optional LLM fallback -> Extraction."""
+"""Step 1 orchestrator: OCR -> rule parser -> optional LLM fallbacks -> Extraction.
+
+Fallbacks, both only when an `llm` is supplied (offline callers pass None and stay deterministic):
+  * vision (extract() only, needs the original file): when the OCR looks unreliable, the image is
+    sent once to a multimodal model; see pipeline.vision for trigger / grounding / merge rules.
+  * text LLM (structure_lines): for candidate lines the parser could not handle and vision did
+    not cover. At most one vision call plus one structure call per prescription.
+"""
 from __future__ import annotations
 
 import logging
@@ -7,6 +14,7 @@ from typing import Any, Callable, Optional
 
 from pipeline.models import Extraction, ExtractedMedicine
 from pipeline.ocr import OcrLine, ocr_document
+from pipeline import vision
 from pipeline.parser import has_rx_symbol, parse_lines
 
 log = logging.getLogger(__name__)
@@ -54,9 +62,19 @@ def _recover(llm: Any, unparsed: list[OcrLine]) -> tuple[list[ExtractedMedicine]
     return recovered, [l for i, l in enumerate(unparsed) if i not in covered]
 
 
-def extract_from_lines(lines: list[OcrLine], llm: Any = None) -> Extraction:
-    medicines, unparsed, unreadable = parse_lines(lines)
+def _assemble(
+    lines: list[OcrLine],
+    parsed: tuple[list[ExtractedMedicine], list[OcrLine], list[str]],
+    llm: Any,
+    vision_meds: Optional[list[ExtractedMedicine]] = None,
+) -> Extraction:
+    medicines, unparsed, unreadable = parsed
     unreadable = list(unreadable)
+    if vision_meds:
+        medicines = vision.merge(medicines, vision_meds)
+        # lines vision already read must not cost another LLM call or show up as unreadable
+        unparsed = [l for l in unparsed if not vision.covered_by(vision_meds, l)]
+        unreadable = [t for t in unreadable if not vision.covered_by(vision_meds, OcrLine(text=t))]
     if unparsed:
         still = unparsed
         if llm is not None:
@@ -65,10 +83,14 @@ def extract_from_lines(lines: list[OcrLine], llm: Any = None) -> Extraction:
         unreadable.extend(l.text for l in still)
     is_rx = bool(medicines) or bool(unparsed) or has_rx_symbol(lines)
     log.info(
-        "extract: %d lines, %d medicines, %d unparsed, %d unreadable",
-        len(lines), len(medicines), len(unparsed), len(unreadable),
+        "extract: %d lines, %d medicines (%d vision), %d unparsed, %d unreadable",
+        len(lines), len(medicines), len(vision_meds or []), len(unparsed), len(unreadable),
     )
     return Extraction(is_prescription=is_rx, medicines=medicines, unreadable_segments=unreadable)
+
+
+def extract_from_lines(lines: list[OcrLine], llm: Any = None) -> Extraction:
+    return _assemble(lines, parse_lines(lines), llm)
 
 
 def extract(
@@ -80,4 +102,11 @@ def extract(
 ) -> Extraction:
     """OCR the document then extract medicines. `s3` = s3_bucket / s3_key for multi-page PDFs."""
     lines = ocr_fn(file_bytes, mime_type, **s3)
-    return extract_from_lines(lines, llm=llm)
+    parsed = parse_lines(lines)
+    vision_meds: Optional[list[ExtractedMedicine]] = None
+    if hasattr(llm, "transcribe_image") and vision.should_use_vision(lines, *parsed):
+        log.info("extract: OCR looks unreliable, trying vision")
+        got = vision.call_vision(llm, file_bytes, mime_type)
+        if got:
+            vision_meds = vision.ground(got, lines)
+    return _assemble(lines, parsed, llm, vision_meds)

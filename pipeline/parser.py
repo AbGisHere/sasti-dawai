@@ -352,12 +352,15 @@ def _is_instruction_only(line: OcrLine) -> bool:
     return len(left.split()) <= 5 and bool(re.fullmatch(r"[A-Za-z .,'\-]*", left))
 
 
-def _merge_continuation(med: ExtractedMedicine, line: OcrLine, form: str) -> Optional[ExtractedMedicine]:
+def _merge_continuation(
+    med: ExtractedMedicine, line: OcrLine, form: str,
+    min_conf: float = UNREADABLE_CONF, allow_strength: bool = True,
+) -> Optional[ExtractedMedicine]:
     """Merge an instruction-only line into the preceding medicine. None if it is not one."""
     text = line.text.strip()
     spans = _scan(text, form, allow_bare_strength=False)
     # Allow a leading bare strength ("500 mg" already handled; "500 1-0-1" here).
-    if not med.strength:
+    if allow_strength and not med.strength:
         m = re.match(r"\s*(%s)(?![\w.%%/])" % _NUM, text)
         if m and m.group(1) != "1" and not _overlaps(spans, m.start(1), m.end(1)):
             spans.append(_Span("strength", m.start(1), m.end(1), m.group(1)))
@@ -367,7 +370,7 @@ def _merge_continuation(med: ExtractedMedicine, line: OcrLine, form: str) -> Opt
     left = _leftover(text, spans)
     if len(left.split()) > 5 or not re.fullmatch(r"[A-Za-z .,'\-]*", left):
         return None  # prose / garbled text, not a pure instruction line
-    if line.confidence < UNREADABLE_CONF:
+    if line.confidence < min_conf:
         return None
     f = _Fields()
     _collect(spans, f)
@@ -402,6 +405,8 @@ def parse_lines(lines: list[OcrLine]) -> tuple[list[ExtractedMedicine], list[Ocr
     used: list[list] = []
     last_idx: Optional[int] = None  # index into meds of a medicine directly eligible for continuation
     pending: Optional[int] = None   # index into `unparsed` of a candidate directly eligible for continuation
+    anchors: dict[int, OcrLine] = {}      # med index -> the single OCR line it came from (for geometry linking)
+    orphans: list[tuple[OcrLine, str]] = []  # non-medicine, non-header lines not placed sequentially
 
     for line in lines:
         raw_text = line.text.strip()
@@ -463,6 +468,7 @@ def parse_lines(lines: list[OcrLine]) -> tuple[list[ExtractedMedicine], list[Ocr
                     meds[last_idx] = _recompute_conf(merged, merged_lines)
                     continue
             last_idx = None
+            orphans.append((line, raw_text))
             if line.confidence < UNREADABLE_CONF and re.search(r"[A-Za-z0-9]", text):
                 unreadable.append(raw_text)
             continue
@@ -489,12 +495,89 @@ def parse_lines(lines: list[OcrLine]) -> tuple[list[ExtractedMedicine], list[Ocr
             med = _build(parsed, line, raw_text if len(segs) == 1 else seg.strip())
             meds.append(med)
             used.append([[line], seg_form])
+            if len(segs) == 1:
+                anchors[len(meds) - 1] = line
             produced += 1
         last_idx = len(meds) - 1 if produced == 1 and len(segs) == 1 else None
         if produced == 0 and len(segs) == 1 and unparsed and unparsed[-1] is line:
             pending = len(unparsed) - 1
 
+    _link_by_geometry(meds, used, anchors, orphans, unreadable)
     return meds, unparsed, unreadable
+
+
+# ------------------------------------------------------------------ geometry linking
+# Handwritten prescriptions often put the dose / duration on its own line, below or to the
+# right of the medicine, with other (garbled) lines in between in Textract's reading order.
+GEO_MIN_CONF = 40.0      # lowest OCR confidence accepted for a geometry-linked dose line
+_GEO_H_MIN, _GEO_H_MAX, _GEO_H_DEFAULT = 0.025, 0.05, 0.03
+
+
+def _has_geometry(line: OcrLine) -> bool:
+    return line.top > 0.0 or line.left > 0.0
+
+
+def _line_height(lines: list[OcrLine]) -> float:
+    """Estimate line pitch (normalised) from gaps between consecutive line tops on a page."""
+    tops = sorted({round(l.top, 4) for l in lines if _has_geometry(l)})
+    gaps = sorted(b - a for a, b in zip(tops, tops[1:]) if b - a > 0.004)
+    if not gaps:
+        return _GEO_H_DEFAULT
+    return min(max(gaps[len(gaps) // 2], _GEO_H_MIN), _GEO_H_MAX)
+
+
+def _link_by_geometry(
+    meds: list[ExtractedMedicine],
+    used: list[list],
+    anchors: dict[int, OcrLine],
+    orphans: list[tuple[OcrLine, str]],
+    unreadable: list[str],
+) -> None:
+    """Attach stray dose/duration/frequency lines to the nearest medicine above or to the left.
+
+    A line is linked when it has no medicine prefix, is instruction-only, and sits on the same
+    row to the right of a medicine line or up to ~2 line-heights below it. It only ever fills
+    fields the medicine does not have yet. Mutates `meds`, `used` and `unreadable` in place.
+    """
+    if not anchors or not orphans:
+        return
+    all_lines = [l for l, _ in orphans] + list(anchors.values())
+    h_by_page = {pg: _line_height([l for l in all_lines if l.page == pg]) for pg in {l.page for l in all_lines}}
+    for line, raw in sorted(orphans, key=lambda o: (o[0].page, o[0].top, o[0].left)):
+        if not _has_geometry(line) or line.confidence < GEO_MIN_CONF:
+            continue
+        h = h_by_page[line.page]
+        best: Optional[tuple[float, int]] = None
+        for idx, a in anchors.items():
+            if a.page != line.page or not _has_geometry(a):
+                continue
+            dy = line.top - a.top
+            same_row = abs(dy) <= 0.5 * h
+            below = 0.5 * h < dy <= 2.0 * h
+            if not (same_row or below):
+                continue
+            if same_row and line.left <= a.left:
+                continue
+            if below and line.left < a.left - 0.1:
+                continue
+            dist = abs(dy) + (0.0 if same_row else 0.001)
+            if best is None or dist < best[0]:
+                best = (dist, idx)
+        if best is None:
+            continue
+        idx = best[1]
+        before = meds[idx]
+        merged = _merge_continuation(before, line, used[idx][1], min_conf=GEO_MIN_CONF, allow_strength=False)
+        if merged is None:
+            continue
+        if (merged.dose_pattern, merged.frequency_raw, merged.duration, merged.food_relation) == (
+            before.dose_pattern, before.frequency_raw, before.duration, before.food_relation
+        ):
+            continue  # nothing new for this medicine
+        used[idx][0] = used[idx][0] + [line]
+        meds[idx] = _recompute_conf(merged, used[idx][0])
+        if raw in unreadable:
+            unreadable.remove(raw)
 
 
 def _recompute_conf(med: ExtractedMedicine, lines: list[OcrLine]) -> ExtractedMedicine:

@@ -6,7 +6,8 @@ Provider chosen by env LLM_PROVIDER = gemini (default) | bedrock.
 Hard rules (also stated in the prompts):
   * ONLY transcribe what is written; never invent or infer a medicine, dose,
     timing or composition. If unsure: low confidence / empty result.
-  * Every LLM-structured medicine is capped at confidence "medium", source="llm".
+  * Every LLM-structured medicine is capped at confidence "medium", source="llm"
+    (vision transcriptions: source="vision", also capped at "medium").
   * Nothing here ever raises into the pipeline: failures return [].
   * Prescription text is never logged (only counts / step names).
 
@@ -16,6 +17,8 @@ Tests inject a transport: `set_transport(fn)` for Gemini, where
 """
 from __future__ import annotations
 
+import base64
+import functools
 import json
 import logging
 import os
@@ -34,6 +37,9 @@ Transport = Callable[[str, dict, dict], dict]
 _GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 _DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"
 _TIMEOUT_S = 8   # must fit inside the 29s /process Lambda
+_VISION_TIMEOUT_S = 15   # one multimodal call; Textract has already used part of the 29s
+VISION_MAX_BYTES = 7 * 1024 * 1024   # larger files are skipped (base64 inflates by 4/3)
+_VISION_MIMES = {"image/jpeg": "jpeg", "image/jpg": "jpeg", "image/png": "png", "application/pdf": "pdf"}
 
 # ---- injectable seams (tests) and caches
 _transport: Optional[Transport] = None
@@ -156,14 +162,14 @@ def _provider() -> str:
     return (os.environ.get("LLM_PROVIDER") or "gemini").strip().lower()
 
 
-def _urllib_transport(url: str, headers: dict, body: dict) -> dict:
+def _urllib_transport(url: str, headers: dict, body: dict, timeout: float = _TIMEOUT_S) -> dict:
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
         headers={"Content-Type": "application/json", **headers},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=_TIMEOUT_S) as resp:  # noqa: S310 (fixed https URL)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed https URL)
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -184,11 +190,17 @@ def _gemini_key() -> str:
     return key
 
 
-def _call_gemini(system: str, user: str, schema: dict, transport: Optional[Transport]) -> str:
-    model = os.environ.get("GEMINI_MODEL") or _DEFAULT_GEMINI_MODEL
+def _gemini_request(
+    system: str,
+    parts: list[dict],
+    schema: dict,
+    model: str,
+    transport: Optional[Transport],
+    timeout: float = _TIMEOUT_S,
+) -> str:
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
-        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {
             "temperature": 0,
             "responseMimeType": "application/json",
@@ -198,9 +210,16 @@ def _call_gemini(system: str, user: str, schema: dict, transport: Optional[Trans
     # Thinking settings differ across Gemini generations (and some reject them with 400),
     # so none are sent; use a lite/flash model for speed.
     headers = {"x-goog-api-key": _gemini_key()}
-    send = transport or _transport or _urllib_transport
+    send = transport or _transport
+    if send is None:
+        send = functools.partial(_urllib_transport, timeout=timeout)
     data = send(_GEMINI_URL.format(model=model), headers, body)
     return data["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def _call_gemini(system: str, user: str, schema: dict, transport: Optional[Transport]) -> str:
+    model = os.environ.get("GEMINI_MODEL") or _DEFAULT_GEMINI_MODEL
+    return _gemini_request(system, [{"text": user}], schema, model, transport)
 
 
 def _call_bedrock(system: str, user: str, schema: dict) -> str:
@@ -323,3 +342,127 @@ def infer_composition(
         for c in parsed.components
         if c.salt.strip()
     ]
+
+
+# ------------------------------------------------------------------ vision (handwriting fallback)
+_VISION_SYSTEM = (
+    "You are a careful transcription assistant for photographed or scanned Indian medical "
+    "prescriptions, which are often handwritten. ONLY transcribe what is actually written on the "
+    "page. Never invent or infer a medicine, a dose, a timing or a composition that is not "
+    "explicitly written, and never correct a brand name to another product. List every medicine "
+    "order you can see, including non-tablet items such as shampoo, lotion, cream, ointment, gel, "
+    "syrup, drops and injections. For each, copy exactly what is written: brand_name as written, "
+    "strength, form (tablet, capsule, shampoo, lotion, cream, ... only if written or given by a "
+    "prefix such as Tab/Cap/Syp/Inj), dose_pattern exactly as written (e.g. '1-0-1', '0-0-2'), "
+    "frequency_raw exactly as written (e.g. 'OD', 'BD', 'HS'), duration exactly as written (e.g. "
+    "'4 months', 'x 15 days'), food_relation (after_food, before_food, with_food or unspecified) "
+    "and special_instructions. A dose or duration written below or beside a medicine belongs to "
+    "that medicine only if it clearly does. raw_text is the text of that medicine's line(s) as you "
+    "read it. Ignore doctor and patient details, dates, letterheads, diagnoses and advice that is "
+    "not a medicine. If you are unsure about a field, leave it as an empty string; if a word is "
+    "hard to read, set confidence to low; if you are unsure whether something is a medicine at "
+    "all, omit it. Return {\"medicines\": []} if nothing is certain. Output JSON only."
+)
+_VISION_USER = "Transcribe the medicines written on this prescription."
+
+
+def _vision_model() -> str:
+    return os.environ.get("GEMINI_VISION_MODEL") or os.environ.get("GEMINI_MODEL") or _DEFAULT_GEMINI_MODEL
+
+
+def _vision_generate(file_bytes: bytes, kind: str, mime: str, transport: Optional[Transport]) -> str:
+    """One multimodal call. Raises on transport / HTTP errors (caller does not retry those)."""
+    if _provider() == "bedrock":
+        model_id = os.environ.get("BEDROCK_MODEL_ID")
+        if not model_id:
+            raise RuntimeError("BEDROCK_MODEL_ID is not set")
+        client = _bedrock_client
+        if client is None:
+            import boto3  # lazy
+            from botocore.config import Config
+
+            client = boto3.client(
+                "bedrock-runtime",
+                region_name=os.environ.get("BEDROCK_REGION") or None,
+                config=Config(read_timeout=_VISION_TIMEOUT_S, connect_timeout=5, retries={"max_attempts": 1}),
+            )
+        if kind == "pdf":
+            block = {"document": {"format": "pdf", "name": "prescription", "source": {"bytes": file_bytes}}}
+        else:
+            block = {"image": {"format": kind, "source": {"bytes": file_bytes}}}
+        prompt = _VISION_USER + "\n\nReturn ONLY JSON matching this schema (no prose, no code fences):\n" + json.dumps(STRUCTURE_SCHEMA)
+        resp = client.converse(
+            modelId=model_id,
+            system=[{"text": _VISION_SYSTEM}],
+            messages=[{"role": "user", "content": [block, {"text": prompt}]}],
+            inferenceConfig={"temperature": 0, "maxTokens": 3000},
+        )
+        return resp["output"]["message"]["content"][0]["text"]
+    parts = [
+        {"inline_data": {"mime_type": mime, "data": base64.b64encode(file_bytes).decode("ascii")}},
+        {"text": _VISION_USER},
+    ]
+    return _gemini_request(_VISION_SYSTEM, parts, STRUCTURE_SCHEMA, _vision_model(), transport, _VISION_TIMEOUT_S)
+
+
+def transcribe_image(
+    file_bytes: bytes, mime_type: str, *, transport: Optional[Transport] = None
+) -> list[ExtractedMedicine]:
+    """Read medicines straight from the image/PDF with a multimodal model (handwriting fallback).
+
+    Every result has source="vision" and confidence capped at "medium". Whether a result is
+    actually present in the Textract text (grounding) is decided by pipeline.extract, which owns
+    the OCR text. Never raises; returns [] on any failure, an oversized file, an unsupported
+    type, or a missing provider config. Retries once on invalid JSON only (a timeout or HTTP
+    error would not leave time inside the 29s Lambda).
+    """
+    mime = (mime_type or "").lower().split(";")[0].strip()
+    if not mime and file_bytes[:5] == b"%PDF-":
+        mime = "application/pdf"
+    kind = _VISION_MIMES.get(mime)
+    if not file_bytes or kind is None:
+        log.info("vision: skipped (unsupported or empty input)")
+        return []
+    if len(file_bytes) > VISION_MAX_BYTES:
+        log.info("vision: skipped (file too large)")
+        return []
+    if _provider() == "bedrock" and not os.environ.get("BEDROCK_MODEL_ID"):
+        log.info("vision: skipped (no bedrock model configured)")
+        return []
+    send_mime = "image/jpeg" if kind == "jpeg" else mime
+    parsed: Optional[_LlmMeds] = None
+    for attempt in (1, 2):
+        try:
+            text = _vision_generate(file_bytes, kind, send_mime, transport)
+        except Exception as e:  # network / HTTP / auth / timeout: no retry, no time
+            log.warning("vision: call failed (%s %s)", type(e).__name__, getattr(e, "code", ""))
+            return []
+        try:
+            parsed = _LlmMeds.model_validate(_loads(text))
+            break
+        except (ValueError, ValidationError, KeyError, IndexError, TypeError) as e:
+            log.warning("vision: attempt %d invalid response (%s)", attempt, type(e).__name__)
+    if parsed is None:
+        return []
+    out: list[ExtractedMedicine] = []
+    for m in parsed.medicines:
+        brand = m.brand_name.strip()
+        if not brand:
+            continue
+        out.append(
+            ExtractedMedicine(
+                raw_text=m.raw_text.strip() or brand,
+                brand_name=brand,
+                strength=m.strength.strip(),
+                form=m.form.strip(),
+                dose_pattern=m.dose_pattern.strip(),
+                frequency_raw=m.frequency_raw.strip(),
+                food_relation=m.food_relation,
+                special_instructions=m.special_instructions.strip(),
+                duration=m.duration.strip(),
+                confidence="medium" if m.confidence == "high" else m.confidence,  # type: ignore[arg-type]
+                source="vision",
+            )
+        )
+    log.info("vision: %d medicines transcribed", len(out))
+    return out

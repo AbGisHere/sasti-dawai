@@ -265,3 +265,64 @@ def test_partial_llm_recovery_keeps_other_lines_as_unreadable_and_caps_per_line(
 def test_is_prescription_true_when_only_unparsed_candidates():
     e = extract_from_lines(L("Tab Telmisartan forty mg once a day"))
     assert e.is_prescription
+
+
+# ------------------------------------------------------------------ geometry linking
+def G(text, top, left, conf=90.0, page=1):
+    return OcrLine(text=text, confidence=conf, top=top, left=left, page=page)
+
+
+def test_geometry_links_handwritten_dose_and_duration():
+    # junk line in reading order breaks sequential continuation; dose lines are low-confidence
+    lines = [
+        G("Tab. Hairfact Gympat", 0.45, 0.10, 97),
+        G("~~ y", 0.46, 0.30, 30),
+        G("4 months", 0.47, 0.80, 52),
+        G("0-0-2 x", 0.48, 0.60, 55),
+    ]
+    meds, unparsed, unreadable = parse_lines(lines)
+    assert len(meds) == 1
+    m = meds[0]
+    assert m.brand_name == "Hairfact Gympat" and m.form == "tablet"
+    assert m.dose_pattern == "0-0-2" and m.duration == "4 months"
+    assert m.confidence == "low"  # linked from shaky lines: user must verify
+    assert "0-0-2 x" not in unreadable and "4 months" not in unreadable
+
+
+def test_geometry_same_row_to_the_right():
+    lines = [G("Tab Foo 10 mg", 0.30, 0.05, 95), G("junk", 0.31, 0.4, 20), G("1-0-1", 0.30, 0.7, 70)]
+    m = parse_lines(lines)[0][0]
+    assert m.dose_pattern == "1-0-1"
+
+
+def test_geometry_too_far_below_not_linked():
+    lines = [G("Tab. Hairfact Gympat", 0.20, 0.1, 97), G("junk", 0.22, 0.3, 20), G("0-0-2 x", 0.60, 0.6, 55)]
+    meds, _, unreadable = parse_lines(lines)
+    assert meds[0].dose_pattern == "" and "0-0-2 x" in unreadable
+
+
+def test_geometry_goes_to_nearest_medicine_above():
+    lines = [
+        G("Tab Aaaa 10 mg", 0.20, 0.1, 95), G("Tab Bbbb 20 mg", 0.30, 0.1, 95),
+        G("junk", 0.31, 0.4, 20), G("0-1-0", 0.33, 0.5, 60),
+    ]
+    meds = parse_lines(lines)[0]
+    assert meds[0].dose_pattern == "" and meds[1].dose_pattern == "0-1-0"
+
+
+def test_geometry_does_not_overwrite_existing_fields():
+    lines = [G("Tab Foo 10 mg 1-0-1", 0.30, 0.05, 95), G("junk", 0.31, 0.4, 20), G("0-0-2", 0.33, 0.5, 60)]
+    assert parse_lines(lines)[0][0].dose_pattern == "1-0-1"
+
+
+def test_geometry_ignored_without_coordinates_or_very_low_conf():
+    lines = [L(("Tab Foo 10 mg", 95), ("junk", 20), ("0-0-2", 60))]
+    assert parse_lines(lines[0])[0][0].dose_pattern == ""      # no geometry (top=left=0)
+    lines = [G("Tab Foo 10 mg", 0.30, 0.05, 95), G("junk", 0.31, 0.4, 20), G("0-0-2", 0.33, 0.5, 20)]
+    assert parse_lines(lines)[0][0].dose_pattern == ""         # below GEO_MIN_CONF
+
+
+def test_geometry_spec_example_without_junk():
+    lines = [G("Tab. Hairfact Gympat", 0.45, 0.1, 97), G("0-0-2 x", 0.48, 0.6, 90), G("4 months", 0.47, 0.8, 90)]
+    m = parse_lines(lines)[0][0]
+    assert (m.dose_pattern, m.duration) == ("0-0-2", "4 months")
