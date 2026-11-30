@@ -88,6 +88,28 @@ python -m pipeline.cli path/to/file.pdf --ocr-json ocr.json   # offline, from sa
 .venv/bin/pytest
 ```
 
+## Correcting the scan: /suggest and /match
+
+Users can fix what OCR got wrong (edit name/strength/dose, add a missed medicine, remove a wrong one)
+and re-run matching without re-uploading the prescription.
+
+`GET /suggest?q=<text>&limit=<n>` (q needs 2+ characters, limit default 8, max 15) returns
+`{"suggestions": [{"brand": "Telma 40 Tablet", "family": "telma", "form": "tablet", "composition": "Telmisartan 40 mg"}]}`.
+Prefix matches on the brand family come first, then a typo-tolerant fallback; marketed, unflagged
+variants rank first. `composition` is omitted for dataset rows flagged as untrustworthy
+(truncated / name-composition mismatch). Served from the family-name list held in memory per container.
+
+`POST /match` takes `{"medicines": [ExtractedMedicine, ...], "corrections": [{"ocr_text", "corrected_brand", "action": "edit|add|remove"}]}`
+(max 30 medicines, strings up to 200 chars; `corrections` optional) and returns the same JSON as `/process`.
+Medicines with `source: "user"` count as patient-confirmed for the extraction-confidence check only.
+The composition must still resolve from the dataset (no AI guessing) and every matcher rule still applies:
+exact salt + strength + form, ambiguous variants stay blocked ("Telma" without a strength), and a written
+strength that conflicts with the brand blocks substitution.
+
+Corrections are logged anonymously to `CorrectionsTable` (`CORRECTIONS_TABLE`, best-effort, no-op if unset) to
+improve OCR later: a random id, timestamp, the single medicine line OCR produced (200 chars max), the corrected
+brand and the action. No images, names or other prescription text; rows expire after 180 days (DynamoDB TTL).
+
 ## WhatsApp (Phase 3, placeholder)
 
 Meta WhatsApp Cloud API webhook at `/webhook`. Store in SSM under `/sasti-dawai/whatsapp/`:

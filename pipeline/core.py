@@ -186,6 +186,19 @@ def process_lines(lines: list[OcrLine], llm: Any = "default") -> Result:
     return build_result(extract_from_lines(lines, llm=llm), llm=llm)
 
 
+def process_medicines(meds: list[ExtractedMedicine], repo=None) -> Result:
+    """Re-run matching on a (possibly user-corrected) medicine list.
+
+    source == "user" means the patient typed or confirmed the entry, so its extraction
+    confidence counts as high. Composition still has to resolve from the dataset and every
+    matcher guardrail (exact signature, low composition confidence, strength conflict)
+    applies unchanged.
+    """
+    meds = [m.model_copy(update={"confidence": "high"}) if m.source == "user" else m for m in meds]
+    log.info("pipeline: rematch medicines=%d user=%d", len(meds), sum(1 for m in meds if m.source == "user"))
+    return build_result(Extraction(is_prescription=True, medicines=meds), repo=repo)
+
+
 _MIME_BY_EXT = {"pdf": "application/pdf", "jpg": "image/jpeg", "jpeg": "image/jpeg",
                 "png": "image/png", "webp": "image/webp"}
 

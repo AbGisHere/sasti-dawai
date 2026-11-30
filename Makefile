@@ -21,3 +21,7 @@ build-WebhookFunction:
 	$(call build_fn,webhook)
 build-WhatsAppWorkerFunction:
 	$(call build_fn,worker)
+build-SuggestFunction:
+	$(call build_fn,suggest)
+build-MatchFunction:
+	$(call build_fn,match)

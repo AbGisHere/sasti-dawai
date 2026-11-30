@@ -120,6 +120,18 @@ Resources:
         AttributeName: expires_at
         Enabled: true
 
+  CorrectionsTable:   # anonymous OCR-correction log (medicine line text only), auto-expires
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
   # ---------- API ----------
   HttpApi:
     Type: AWS::Serverless::HttpApi
@@ -199,6 +211,54 @@ Resources:
         Process:
           Type: HttpApi
           Properties: {ApiId: !Ref HttpApi, Path: /process, Method: POST}
+
+  # GET /suggest?q=&limit= : brand-name typeahead from the in-memory family-name list
+  SuggestFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: app.handler
+      Timeout: 10
+      MemorySize: 1024
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ['dynamodb:GetItem', 'dynamodb:Query']
+              Resource: !GetAtt BrandsTable.Arn
+      Events:
+        Suggest:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /suggest, Method: GET}
+
+  # POST /match : re-run matching on a user-corrected medicine list (no OCR, no LLM)
+  MatchFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: app.handler
+      Timeout: 29
+      MemorySize: 1024
+      Environment:
+        Variables:
+          CORRECTIONS_TABLE: !Ref CorrectionsTable
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ['dynamodb:GetItem', 'dynamodb:Query', 'dynamodb:BatchGetItem']
+              Resource:
+                - !GetAtt BrandsTable.Arn
+                - !GetAtt GenericsTable.Arn
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt CorrectionsTable.Arn
+      Events:
+        Match:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /match, Method: POST}
 
   WebhookFunction:   # Phase 3
     Type: AWS::Serverless::Function
@@ -294,3 +354,5 @@ Outputs:
     Value: !Ref GenericsTable
   WaMessagesTableName:
     Value: !Ref WaMessagesTable
+  CorrectionsTableName:
+    Value: !Ref CorrectionsTable
