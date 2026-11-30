@@ -1,0 +1,441 @@
+{
+ "_meta": {
+  "synthetic": true,
+  "note": "SYNTHETIC seed data for Phase 1 / tests. Names follow public Indian brand and PMBJP naming; prices and pack sizes are approximate and must not be used for real purchasing decisions.",
+  "near_misses": [
+   "no telmisartan 80+HCTZ 12.5",
+   "no atorvastatin 40 (only 10/20: never split)",
+   "no sitagliptin 50",
+   "no thyroxine 25 mcg",
+   "glimepiride 2 + metformin 500 is IR here (Glycomet-GP 2 is PR)",
+   "no metformin 850",
+   "no losartan 25 / losartan+HCTZ",
+   "no metoprolol succinate 50"
+  ]
+ },
+ "generics": [
+  {
+   "drug_code": "SYN001",
+   "name": "Telmisartan Tablets IP 20 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "20 mg"
+    }
+   ],
+   "mrp": 8.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN002",
+   "name": "Telmisartan Tablets IP 40 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    }
+   ],
+   "mrp": 12.4,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN003",
+   "name": "Telmisartan Tablets IP 80 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "80 mg"
+    }
+   ],
+   "mrp": 19.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN004",
+   "name": "Telmisartan 40mg and Hydrochlorothiazide 12.5mg Tablets IP",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    },
+    {
+     "salt": "Hydrochlorothiazide",
+     "strength": "12.5 mg"
+    }
+   ],
+   "mrp": 17.5,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN005",
+   "name": "Telmisartan 40mg and Amlodipine 5mg Tablets IP",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    },
+    {
+     "salt": "Amlodipine",
+     "strength": "5 mg"
+    }
+   ],
+   "mrp": 22.0,
+   "pack_size": 15
+  },
+  {
+   "drug_code": "SYN006",
+   "name": "Amlodipine Tablets IP 5 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine Besilate",
+     "strength": "5 mg"
+    }
+   ],
+   "mrp": 4.5,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN007",
+   "name": "Amlodipine Tablets IP 10 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine Besilate",
+     "strength": "10 mg"
+    }
+   ],
+   "mrp": 7.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN008",
+   "name": "Amlodipine 5mg and Atenolol 50mg Tablets IP",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine",
+     "strength": "5 mg"
+    },
+    {
+     "salt": "Atenolol",
+     "strength": "50 mg"
+    }
+   ],
+   "mrp": 11.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN009",
+   "name": "Losartan Potassium Tablets IP 50 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Losartan Potassium",
+     "strength": "50 mg"
+    }
+   ],
+   "mrp": 9.5,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN010",
+   "name": "Metoprolol Tartrate Tablets IP 25 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Metoprolol Tartrate",
+     "strength": "25 mg"
+    }
+   ],
+   "mrp": 5.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN011",
+   "name": "Metoprolol Succinate Extended Release Tablets IP 25 mg",
+   "form": "tablet_er",
+   "components": [
+    {
+     "salt": "Metoprolol Succinate",
+     "strength": "25 mg"
+    }
+   ],
+   "mrp": 14.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN012",
+   "name": "Metformin Hydrochloride Tablets IP 500 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "mrp": 6.5,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN013",
+   "name": "Metformin Hydrochloride Sustained Release Tablets IP 500 mg",
+   "form": "tablet_sr",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "mrp": 9.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN014",
+   "name": "Metformin Hydrochloride Sustained Release Tablets IP 1000 mg",
+   "form": "tablet_sr",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "1000 mg"
+    }
+   ],
+   "mrp": 15.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN015",
+   "name": "Metformin Hydrochloride 500mg (Prolonged release) and Glimepiride 1mg Tablets IP",
+   "form": "tablet_pr",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    },
+    {
+     "salt": "Glimepiride",
+     "strength": "1 mg"
+    }
+   ],
+   "mrp": 16.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN016",
+   "name": "Glimepiride 2mg and Metformin Hydrochloride 500mg Tablets",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "2 mg"
+    },
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "mrp": 14.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN017",
+   "name": "Glimepiride Tablets IP 1 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "1 mg"
+    }
+   ],
+   "mrp": 4.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN018",
+   "name": "Glimepiride Tablets IP 2 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "2 mg"
+    }
+   ],
+   "mrp": 6.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN019",
+   "name": "Sitagliptin Phosphate Tablets IP 100mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Sitagliptin Phosphate",
+     "strength": "100 mg"
+    }
+   ],
+   "mrp": 82.5,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN020",
+   "name": "Thyroxine Sodium Tablets IP 50mcg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Thyroxine Sodium",
+     "strength": "50 mcg"
+    }
+   ],
+   "mrp": 45.0,
+   "pack_size": 100
+  },
+  {
+   "drug_code": "SYN021",
+   "name": "Thyroxine Sodium Tablets IP 0.1 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Thyroxine Sodium",
+     "strength": "0.1 mg"
+    }
+   ],
+   "mrp": 55.0,
+   "pack_size": 100
+  },
+  {
+   "drug_code": "SYN022",
+   "name": "Atorvastatin Tablets IP 10mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Atorvastatin",
+     "strength": "10 mg"
+    }
+   ],
+   "mrp": 9.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN023",
+   "name": "Atorvastatin Tablets IP 20mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Atorvastatin",
+     "strength": "20 mg"
+    }
+   ],
+   "mrp": 15.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN024",
+   "name": "Rosuvastatin Tablets IP 10 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Rosuvastatin Calcium",
+     "strength": "10 mg"
+    }
+   ],
+   "mrp": 16.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN025",
+   "name": "Rosuvastatin Tablets IP 20 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Rosuvastatin Calcium",
+     "strength": "20 mg"
+    }
+   ],
+   "mrp": 28.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN026",
+   "name": "Pantoprazole Gastro-resistant Tablets IP 40 mg",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Pantoprazole Sodium",
+     "strength": "40 mg"
+    }
+   ],
+   "mrp": 11.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN027",
+   "name": "Rabeprazole Gastro-resistant Tablets IP 20 mg",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Rabeprazole Sodium",
+     "strength": "20 mg"
+    }
+   ],
+   "mrp": 9.0,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN028",
+   "name": "Omeprazole Gastro-resistant Capsules IP 20 mg",
+   "form": "capsule_dr",
+   "components": [
+    {
+     "salt": "Omeprazole",
+     "strength": "20 mg"
+    }
+   ],
+   "mrp": 7.5,
+   "pack_size": 10
+  },
+  {
+   "drug_code": "SYN029",
+   "name": "Aspirin Gastro-resistant Tablets IP 75 mg",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Aspirin",
+     "strength": "75 mg"
+    }
+   ],
+   "mrp": 3.0,
+   "pack_size": 14
+  },
+  {
+   "drug_code": "SYN030",
+   "name": "Aspirin Gastro-resistant Tablets IP 150 mg",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Aspirin",
+     "strength": "150 mg"
+    }
+   ],
+   "mrp": 5.2,
+   "pack_size": 14
+  },
+  {
+   "drug_code": "SYN031",
+   "name": "Clopidogrel Tablets IP 75 mg",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Clopidogrel",
+     "strength": "75 mg"
+    }
+   ],
+   "mrp": 12.0,
+   "pack_size": 10
+  }
+ ]
+}

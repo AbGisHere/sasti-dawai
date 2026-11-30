@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+reportlab==5.1.2
+openpyxl==3.1.5
+botocore[crt]  # local dev only: needed for `aws login` credentials

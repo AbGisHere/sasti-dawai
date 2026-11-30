@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #eaf5f1;
+  --color-brand-100: #cfe8df;
+  --color-brand-600: #0f6b57;
+  --color-brand-700: #0b5345;
+  --color-brand-900: #07352c;
+  --color-accent-500: #e8891c;
+  --color-accent-600: #c46f0c;
+  --color-cream: #fbf8f1;
+  --color-ink: #1b2a26;
+}
+
+html { font-size: 17px; }
+body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--color-accent-500); outline-offset: 2px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:56px; padding:.75rem 1.5rem; border-radius:1rem; font-weight:700; font-size:1.1rem; cursor:pointer; text-align:center; }
+.btn-primary { background: var(--color-brand-700); color:#fff; }
+.btn-primary:hover { background: var(--color-brand-900); }
+.btn-secondary { background:#fff; color: var(--color-brand-700); border:2px solid var(--color-brand-700); }
+.btn-accent { background: var(--color-accent-500); color:#1b1200; }
+.btn-accent:hover { background: #f09a37; }
+@keyframes bar { 0%{transform:translateX(-100%)} 100%{transform:translateX(250%)} }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

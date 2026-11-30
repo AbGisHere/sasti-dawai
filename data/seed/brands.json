@@ -1,0 +1,624 @@
+{
+ "_meta": {
+  "synthetic": true,
+  "note": "SYNTHETIC seed data for Phase 1 / tests. Names follow public Indian brand and PMBJP naming; prices and pack sizes are approximate and must not be used for real purchasing decisions."
+ },
+ "brands": [
+  {
+   "brand": "Telma 20 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "20 mg"
+    }
+   ],
+   "price": 68.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark"
+  },
+  {
+   "brand": "Telma 40 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    }
+   ],
+   "price": 123.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark"
+  },
+  {
+   "brand": "Telma 80 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "80 mg"
+    }
+   ],
+   "price": 187.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark"
+  },
+  {
+   "brand": "Telma H Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    },
+    {
+     "salt": "Hydrochlorothiazide",
+     "strength": "12.5 mg"
+    }
+   ],
+   "price": 290.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark"
+  },
+  {
+   "brand": "Telma 80-H Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "80 mg"
+    },
+    {
+     "salt": "Hydrochlorothiazide",
+     "strength": "12.5 mg"
+    }
+   ],
+   "price": 461.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark"
+  },
+  {
+   "brand": "Telma-AM Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    },
+    {
+     "salt": "Amlodipine",
+     "strength": "5 mg"
+    }
+   ],
+   "price": 281.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark"
+  },
+  {
+   "brand": "Amlong 2.5 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine",
+     "strength": "2.5 mg"
+    }
+   ],
+   "price": 31.0,
+   "pack_size": 15,
+   "manufacturer": "Micro Labs"
+  },
+  {
+   "brand": "Amlong Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine",
+     "strength": "5 mg"
+    }
+   ],
+   "price": 48.5,
+   "pack_size": 15,
+   "manufacturer": "Micro Labs"
+  },
+  {
+   "brand": "Amlong 10 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine",
+     "strength": "10 mg"
+    }
+   ],
+   "price": 94.5,
+   "pack_size": 15,
+   "manufacturer": "Micro Labs"
+  },
+  {
+   "brand": "Stamlo 5 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine Besylate",
+     "strength": "5 mg"
+    }
+   ],
+   "price": 45.0,
+   "pack_size": 15,
+   "manufacturer": "Dr. Reddy's"
+  },
+  {
+   "brand": "Stamlo Beta Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Amlodipine",
+     "strength": "5 mg"
+    },
+    {
+     "salt": "Atenolol",
+     "strength": "50 mg"
+    }
+   ],
+   "price": 80.0,
+   "pack_size": 15,
+   "manufacturer": "Dr. Reddy's"
+  },
+  {
+   "brand": "Losar 25 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Losartan Potassium",
+     "strength": "25 mg"
+    }
+   ],
+   "price": 76.0,
+   "pack_size": 15,
+   "manufacturer": "Torrent"
+  },
+  {
+   "brand": "Losar 50 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Losartan Potassium",
+     "strength": "50 mg"
+    }
+   ],
+   "price": 130.5,
+   "pack_size": 15,
+   "manufacturer": "Torrent"
+  },
+  {
+   "brand": "Losar-H Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Losartan Potassium",
+     "strength": "50 mg"
+    },
+    {
+     "salt": "Hydrochlorothiazide",
+     "strength": "12.5 mg"
+    }
+   ],
+   "price": 150.0,
+   "pack_size": 15,
+   "manufacturer": "Torrent"
+  },
+  {
+   "brand": "Met XL 25 Tablet",
+   "form": "tablet_er",
+   "components": [
+    {
+     "salt": "Metoprolol Succinate",
+     "strength": "25 mg"
+    }
+   ],
+   "price": 100.0,
+   "pack_size": 20,
+   "manufacturer": "Ajanta"
+  },
+  {
+   "brand": "Met XL 50 Tablet",
+   "form": "tablet_er",
+   "components": [
+    {
+     "salt": "Metoprolol Succinate",
+     "strength": "50 mg"
+    }
+   ],
+   "price": 143.5,
+   "pack_size": 20,
+   "manufacturer": "Ajanta"
+  },
+  {
+   "brand": "Metolar 25 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Metoprolol Tartrate",
+     "strength": "25 mg"
+    }
+   ],
+   "price": 30.0,
+   "pack_size": 15,
+   "manufacturer": "Cipla"
+  },
+  {
+   "brand": "Glycomet 500 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "price": 18.7,
+   "pack_size": 10,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Glycomet 850 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "850 mg"
+    }
+   ],
+   "price": 39.9,
+   "pack_size": 10,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Glycomet 500 SR Tablet",
+   "form": "tablet_sr",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "price": 47.7,
+   "pack_size": 20,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Glycomet 1gm Tablet SR",
+   "form": "tablet_sr",
+   "components": [
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "1 g"
+    }
+   ],
+   "price": 68.0,
+   "pack_size": 15,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Glycomet-GP 1 Tablet PR",
+   "form": "tablet_pr",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "1 mg"
+    },
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "price": 116.5,
+   "pack_size": 15,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Glycomet-GP 2 Tablet PR",
+   "form": "tablet_pr",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "2 mg"
+    },
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "500 mg"
+    }
+   ],
+   "price": 170.8,
+   "pack_size": 15,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Glycomet-GP 2 Forte Tablet SR",
+   "form": "tablet_sr",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "2 mg"
+    },
+    {
+     "salt": "Metformin Hydrochloride",
+     "strength": "1000 mg"
+    }
+   ],
+   "price": 109.5,
+   "pack_size": 10,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Amaryl 1mg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "1 mg"
+    }
+   ],
+   "price": 150.0,
+   "pack_size": 30,
+   "manufacturer": "Sanofi"
+  },
+  {
+   "brand": "Amaryl 2mg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Glimepiride",
+     "strength": "2 mg"
+    }
+   ],
+   "price": 260.0,
+   "pack_size": 30,
+   "manufacturer": "Sanofi"
+  },
+  {
+   "brand": "Januvia 50mg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Sitagliptin Phosphate",
+     "strength": "50 mg"
+    }
+   ],
+   "price": 400.0,
+   "pack_size": 7,
+   "manufacturer": "MSD"
+  },
+  {
+   "brand": "Januvia 100mg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Sitagliptin Phosphate",
+     "strength": "100 mg"
+    }
+   ],
+   "price": 480.0,
+   "pack_size": 7,
+   "manufacturer": "MSD"
+  },
+  {
+   "brand": "Thyronorm 25mcg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Thyroxine",
+     "strength": "25 mcg"
+    }
+   ],
+   "price": 194.5,
+   "pack_size": 120,
+   "manufacturer": "Abbott"
+  },
+  {
+   "brand": "Thyronorm 50mcg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Thyroxine",
+     "strength": "50 mcg"
+    }
+   ],
+   "price": 146.0,
+   "pack_size": 120,
+   "manufacturer": "Abbott"
+  },
+  {
+   "brand": "Thyronorm 100mcg Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Thyroxine",
+     "strength": "100 mcg"
+    }
+   ],
+   "price": 177.5,
+   "pack_size": 120,
+   "manufacturer": "Abbott"
+  },
+  {
+   "brand": "Atorva 10 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Atorvastatin Calcium",
+     "strength": "10 mg"
+    }
+   ],
+   "price": 110.0,
+   "pack_size": 15,
+   "manufacturer": "Zydus"
+  },
+  {
+   "brand": "Atorva 20 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Atorvastatin Calcium",
+     "strength": "20 mg"
+    }
+   ],
+   "price": 190.0,
+   "pack_size": 15,
+   "manufacturer": "Zydus"
+  },
+  {
+   "brand": "Atorva 40 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Atorvastatin Calcium",
+     "strength": "40 mg"
+    }
+   ],
+   "price": 330.0,
+   "pack_size": 15,
+   "manufacturer": "Zydus"
+  },
+  {
+   "brand": "Rosuvas 10 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Rosuvastatin Calcium",
+     "strength": "10 mg"
+    }
+   ],
+   "price": 250.0,
+   "pack_size": 15,
+   "manufacturer": "Sun"
+  },
+  {
+   "brand": "Rosuvas 20 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Rosuvastatin Calcium",
+     "strength": "20 mg"
+    }
+   ],
+   "price": 420.0,
+   "pack_size": 15,
+   "manufacturer": "Sun"
+  },
+  {
+   "brand": "Pan 40 Tablet",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Pantoprazole Sodium",
+     "strength": "40 mg"
+    }
+   ],
+   "price": 155.0,
+   "pack_size": 15,
+   "manufacturer": "Alkem"
+  },
+  {
+   "brand": "Pan-D Capsule PR",
+   "form": "capsule_pr",
+   "components": [
+    {
+     "salt": "Domperidone",
+     "strength": "30 mg"
+    },
+    {
+     "salt": "Pantoprazole",
+     "strength": "40 mg"
+    }
+   ],
+   "price": 199.0,
+   "pack_size": 15,
+   "manufacturer": "Alkem"
+  },
+  {
+   "brand": "Razo 20 Tablet",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Rabeprazole Sodium",
+     "strength": "20 mg"
+    }
+   ],
+   "price": 120.0,
+   "pack_size": 15,
+   "manufacturer": "Dr. Reddy's"
+  },
+  {
+   "brand": "Omez Capsule",
+   "form": "capsule_dr",
+   "components": [
+    {
+     "salt": "Omeprazole",
+     "strength": "20 mg"
+    }
+   ],
+   "price": 61.5,
+   "pack_size": 20,
+   "manufacturer": "Dr. Reddy's"
+  },
+  {
+   "brand": "Ecosprin 75 Tablet",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Aspirin",
+     "strength": "75 mg"
+    }
+   ],
+   "price": 5.3,
+   "pack_size": 14,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Ecosprin 150 Tablet",
+   "form": "tablet_dr",
+   "components": [
+    {
+     "salt": "Aspirin",
+     "strength": "150 mg"
+    }
+   ],
+   "price": 9.7,
+   "pack_size": 14,
+   "manufacturer": "USV"
+  },
+  {
+   "brand": "Clopilet 75 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Clopidogrel Bisulphate",
+     "strength": "75 mg"
+    }
+   ],
+   "price": 95.0,
+   "pack_size": 15,
+   "manufacturer": "Sun"
+  },
+  {
+   "brand": "Telma-AM H 40 Tablet",
+   "form": "tablet",
+   "components": [
+    {
+     "salt": "Telmisartan",
+     "strength": "40 mg"
+    },
+    {
+     "salt": "Amlodipine",
+     "strength": "5 mg"
+    }
+   ],
+   "price": 279.0,
+   "pack_size": 15,
+   "manufacturer": "Glenmark",
+   "flags": [
+    "truncated",
+    "name_mismatch"
+   ]
+  }
+ ]
+}

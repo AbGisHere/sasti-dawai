@@ -1,0 +1,86 @@
+[
+  {
+    "text": "SAMPLE – SYNTHETIC – NOT A REAL PRESCRIPTION",
+    "confidence": 99.1,
+    "page": 1,
+    "top": 0.0926,
+    "left": 0.0941
+  },
+  {
+    "text": "Dr. Fakename Testington, MBBS, MD (Sample Medicine)",
+    "confidence": 98.7,
+    "page": 1,
+    "top": 0.1188,
+    "left": 0.0941
+  },
+  {
+    "text": "Imaginary Clinic, 12 Nowhere Road, Examplepur",
+    "confidence": 97.9,
+    "page": 1,
+    "top": 0.1449,
+    "left": 0.0941
+  },
+  {
+    "text": "Reg. No: XX-00000    Ph: 0000000000",
+    "confidence": 96.4,
+    "page": 1,
+    "top": 0.171,
+    "left": 0.0941
+  },
+  {
+    "text": "Date: 12/03/2025",
+    "confidence": 98.2,
+    "page": 1,
+    "top": 0.1972,
+    "left": 0.0941
+  },
+  {
+    "text": "Name: Test Patient One    Age/Sex: 54/M",
+    "confidence": 97.5,
+    "page": 1,
+    "top": 0.2233,
+    "left": 0.0941
+  },
+  {
+    "text": "Rx",
+    "confidence": 99.0,
+    "page": 1,
+    "top": 0.2494,
+    "left": 0.0941
+  },
+  {
+    "text": "1) Tab Telma 40 mg 1-0-0 after food x 30 days",
+    "confidence": 98.6,
+    "page": 1,
+    "top": 0.2756,
+    "left": 0.0941
+  },
+  {
+    "text": "2) Tab Glycomet 500 mg 1-0-1 PC x 30 days",
+    "confidence": 97.8,
+    "page": 1,
+    "top": 0.3017,
+    "left": 0.0941
+  },
+  {
+    "text": "3) Tab Atorva 10 mg HS x 30 days",
+    "confidence": 98.1,
+    "page": 1,
+    "top": 0.3278,
+    "left": 0.0941
+  },
+  {
+    "text": "Advice: low salt, daily walk",
+    "confidence": 96.0,
+    "page": 1,
+    "top": 0.354,
+    "left": 0.0941
+  },
+  {
+    "text": "Signature: ____________",
+    "confidence": 90.2,
+    "page": 1,
+    "top": 0.3801,
+    "left": 0.0941
+  }
+]

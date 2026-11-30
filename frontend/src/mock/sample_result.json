@@ -1,0 +1,343 @@
+{
+  "is_prescription": true,
+  "medicines": [
+    {
+      "original": {
+        "raw_text": "T. Pan 40 1-0-0 before breakfast x 15 days",
+        "brand_name": "Pan",
+        "strength": "40",
+        "form": "tablet",
+        "dose_pattern": "1-0-0",
+        "frequency_raw": "",
+        "food_relation": "before_food",
+        "special_instructions": "before breakfast",
+        "duration": "15 days",
+        "confidence": "high",
+        "source": "rules"
+      },
+      "composition": {
+        "components": [
+          {
+            "salt": "pantoprazole",
+            "strength_value": 40.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet_dr",
+        "source": "dataset",
+        "confidence": "high",
+        "matched_brand": "PAN 40 Tablet",
+        "brand_price": 155.0,
+        "brand_pack_size": 15
+      },
+      "generic": {
+        "drug_code": "212",
+        "name": "Pantoprazole Gastro Resistant Tablets IP 40 mg",
+        "components": [
+          {
+            "salt": "pantoprazole",
+            "strength_value": 40.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet_dr",
+        "mrp": 12.47,
+        "pack_size": 10
+      },
+      "reason": "Exact match: same medicine (salt), same strength and same form as your prescribed brand.",
+      "timing": {
+        "slots": [
+          {
+            "slot": "before_breakfast",
+            "count": 1.0
+          }
+        ],
+        "doses_per_day": 1.0,
+        "as_directed": false,
+        "needs_confirmation": false,
+        "raw": "T. Pan 40 1-0-0 before breakfast x 15 days"
+      },
+      "confidence": "high",
+      "savings": {
+        "monthly": null,
+        "yearly": null,
+        "note": "Short course (15 days), so not counted in monthly savings."
+      }
+    },
+    {
+      "original": {
+        "raw_text": "Tab Ecosprin 75 0-0-1 after dinner cont.",
+        "brand_name": "Ecosprin",
+        "strength": "75",
+        "form": "tablet",
+        "dose_pattern": "0-0-1",
+        "frequency_raw": "",
+        "food_relation": "after_food",
+        "special_instructions": "after dinner",
+        "duration": "cont",
+        "confidence": "high",
+        "source": "rules"
+      },
+      "composition": {
+        "components": [
+          {
+            "salt": "aspirin",
+            "strength_value": 75.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "source": "dataset",
+        "confidence": "high",
+        "matched_brand": "Ecosprin 75 Tablet",
+        "brand_price": 5.33,
+        "brand_pack_size": 14
+      },
+      "generic": null,
+      "reason": "no Jan Aushadhi equivalent found",
+      "timing": {
+        "slots": [
+          {
+            "slot": "after_dinner",
+            "count": 1.0
+          }
+        ],
+        "doses_per_day": 1.0,
+        "as_directed": false,
+        "needs_confirmation": false,
+        "raw": "Tab Ecosprin 75 0-0-1 after dinner cont."
+      },
+      "confidence": "high",
+      "savings": {
+        "monthly": null,
+        "yearly": null,
+        "note": ""
+      }
+    },
+    {
+      "original": {
+        "raw_text": "Tab Amlong 5 ½-0-½ x 30 days",
+        "brand_name": "Amlong",
+        "strength": "5",
+        "form": "tablet",
+        "dose_pattern": "½-0-½",
+        "frequency_raw": "",
+        "food_relation": "unspecified",
+        "special_instructions": "",
+        "duration": "30 days",
+        "confidence": "high",
+        "source": "rules"
+      },
+      "composition": {
+        "components": [
+          {
+            "salt": "amlodipine",
+            "strength_value": 5.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "source": "dataset",
+        "confidence": "high",
+        "matched_brand": "Amlong Tablet",
+        "brand_price": 48.55,
+        "brand_pack_size": 15
+      },
+      "generic": {
+        "drug_code": "264",
+        "name": "Amlodipine Tablets IP 5mg",
+        "components": [
+          {
+            "salt": "amlodipine",
+            "strength_value": 5.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "mrp": 5.68,
+        "pack_size": 10
+      },
+      "reason": "Exact match: same medicine (salt), same strength and same form as your prescribed brand.",
+      "timing": {
+        "slots": [
+          {
+            "slot": "breakfast",
+            "count": 0.5
+          },
+          {
+            "slot": "dinner",
+            "count": 0.5
+          }
+        ],
+        "doses_per_day": 1.0,
+        "as_directed": true,
+        "needs_confirmation": false,
+        "raw": "Tab Amlong 5 ½-0-½ x 30 days"
+      },
+      "confidence": "high",
+      "savings": {
+        "monthly": 80.06,
+        "yearly": 960.72,
+        "note": ""
+      }
+    },
+    {
+      "original": {
+        "raw_text": "Tab Rosuvas 10 mg 0-0-1 x 30 days",
+        "brand_name": "Rosuvas",
+        "strength": "10 mg",
+        "form": "tablet",
+        "dose_pattern": "0-0-1",
+        "frequency_raw": "",
+        "food_relation": "unspecified",
+        "special_instructions": "",
+        "duration": "30 days",
+        "confidence": "high",
+        "source": "rules"
+      },
+      "composition": {
+        "components": [
+          {
+            "salt": "rosuvastatin",
+            "strength_value": 10.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "source": "dataset",
+        "confidence": "high",
+        "matched_brand": "Rosuvas 10mg Tablet",
+        "brand_price": 480.0,
+        "brand_pack_size": 30
+      },
+      "generic": {
+        "drug_code": "759",
+        "name": "Rosuvastatin Tablets IP 10mg",
+        "components": [
+          {
+            "salt": "rosuvastatin",
+            "strength_value": 10.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "mrp": 19.28,
+        "pack_size": 15
+      },
+      "reason": "Exact match: same medicine (salt), same strength and same form as your prescribed brand.",
+      "timing": {
+        "slots": [
+          {
+            "slot": "dinner",
+            "count": 1.0
+          }
+        ],
+        "doses_per_day": 1.0,
+        "as_directed": true,
+        "needs_confirmation": false,
+        "raw": "Tab Rosuvas 10 mg 0-0-1 x 30 days"
+      },
+      "confidence": "high",
+      "savings": {
+        "monthly": 441.44,
+        "yearly": 5297.28,
+        "note": ""
+      }
+    },
+    {
+      "original": {
+        "raw_text": "Tab Dolo 650 SOS for fever",
+        "brand_name": "Dolo",
+        "strength": "650",
+        "form": "tablet",
+        "dose_pattern": "",
+        "frequency_raw": "SOS",
+        "food_relation": "unspecified",
+        "special_instructions": "for fever",
+        "duration": "",
+        "confidence": "medium",
+        "source": "rules"
+      },
+      "composition": {
+        "components": [
+          {
+            "salt": "paracetamol",
+            "strength_value": 650.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "source": "dataset",
+        "confidence": "high",
+        "matched_brand": "Dolo 650 Tablet",
+        "brand_price": 34.27,
+        "brand_pack_size": 15
+      },
+      "generic": {
+        "drug_code": "511",
+        "name": "Paracetamol Tablets IP 650 mg",
+        "components": [
+          {
+            "salt": "paracetamol",
+            "strength_value": 650.0,
+            "strength_unit": "mg"
+          }
+        ],
+        "form": "tablet",
+        "mrp": 15.47,
+        "pack_size": 15
+      },
+      "reason": "Exact match: same medicine (salt), same strength and same form as your prescribed brand.",
+      "timing": {
+        "slots": [
+          {
+            "slot": "as_needed",
+            "count": 1.0
+          }
+        ],
+        "doses_per_day": null,
+        "as_directed": false,
+        "needs_confirmation": false,
+        "raw": "Tab Dolo 650 SOS for fever"
+      },
+      "confidence": "medium",
+      "savings": {
+        "monthly": null,
+        "yearly": null,
+        "note": "Dose per day unclear, so not counted in savings."
+      }
+    }
+  ],
+  "schedule": {
+    "before_breakfast": [
+      "Pantoprazole Gastro Resistant Tablets IP 40 mg (instead of Pan 40)"
+    ],
+    "breakfast": [
+      "Amlodipine Tablets IP 5mg (instead of Amlong 5)"
+    ],
+    "dinner": [
+      "Amlodipine Tablets IP 5mg (instead of Amlong 5)",
+      "Rosuvastatin Tablets IP 10mg (instead of Rosuvas 10 mg)"
+    ],
+    "after_dinner": [
+      "Ecosprin 75"
+    ],
+    "as_needed": [
+      "Paracetamol Tablets IP 650 mg (instead of Dolo 650)"
+    ]
+  },
+  "total_savings": {
+    "monthly": 521.5,
+    "yearly": 6258.0,
+    "note": "2 medicine(s) not counted (short course, non-tablet, or unknown price/dose)."
+  },
+  "warnings": [],
+  "disclaimer": "Same medicine, different brand. Confirm with your doctor or pharmacist before switching. This is not medical advice.",
+  "slot_labels": {
+    "before_breakfast": "🌅 Before breakfast",
+    "breakfast": "🍳 Breakfast (as directed)",
+    "dinner": "🌙 Dinner (as directed)",
+    "after_dinner": "🌙 After dinner",
+    "as_needed": "🆘 Only when needed"
+  }
+}

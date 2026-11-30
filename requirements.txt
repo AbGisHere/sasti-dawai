@@ -1,0 +1,5 @@
+# Runtime deps (bundled into Lambda by `sam build` via the Makefile).
+# boto3 is already in the Lambda runtime; pinned here for local runs only.
+pydantic==2.14.4
+rapidfuzz==3.14.6
+boto3==1.44.12

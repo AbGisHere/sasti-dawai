@@ -1,0 +1,100 @@
+[
+  {
+    "text": "SAMPLE – SYNTHETIC – NOT A REAL PRESCRIPTION",
+    "confidence": 99.0,
+    "page": 1,
+    "top": 0.0926,
+    "left": 0.0941
+  },
+  {
+    "text": "Dr. Sample Doctorsingh, MBBS",
+    "confidence": 98.0,
+    "page": 1,
+    "top": 0.1188,
+    "left": 0.0941
+  },
+  {
+    "text": "Fictional Care Centre, Demo Nagar",
+    "confidence": 96.8,
+    "page": 1,
+    "top": 0.1449,
+    "left": 0.0941
+  },
+  {
+    "text": "Reg No: ZZ-11111",
+    "confidence": 95.5,
+    "page": 1,
+    "top": 0.171,
+    "left": 0.0941
+  },
+  {
+    "text": "Date: 05-04-2025",
+    "confidence": 97.7,
+    "page": 1,
+    "top": 0.1972,
+    "left": 0.0941
+  },
+  {
+    "text": "Patient: Demo Patient Two, 61/F",
+    "confidence": 96.9,
+    "page": 1,
+    "top": 0.2233,
+    "left": 0.0941
+  },
+  {
+    "text": "Rx",
+    "confidence": 99.2,
+    "page": 1,
+    "top": 0.2494,
+    "left": 0.0941
+  },
+  {
+    "text": "Tab. Telma-H 40/12.5",
+    "confidence": 97.4,
+    "page": 1,
+    "top": 0.2756,
+    "left": 0.0941
+  },
+  {
+    "text": "1-0-0 before food x 1 month",
+    "confidence": 96.3,
+    "page": 1,
+    "top": 0.3017,
+    "left": 0.0941
+  },
+  {
+    "text": "Tab Thyronorm 50 mcg",
+    "confidence": 96.1,
+    "page": 1,
+    "top": 0.3278,
+    "left": 0.0941
+  },
+  {
+    "text": "1-0-0 empty stomach cont.",
+    "confidence": 92.0,
+    "page": 1,
+    "top": 0.354,
+    "left": 0.0941
+  },
+  {
+    "text": "Tab Glycomet SR 500 BD PC",
+    "confidence": 97.0,
+    "page": 1,
+    "top": 0.3801,
+    "left": 0.0941
+  },
+  {
+    "text": "T@b Pan4O 1-0-?",
+    "confidence": 41.3,
+    "page": 1,
+    "top": 0.4062,
+    "left": 0.0941
+  },
+  {
+    "text": "Signature",
+    "confidence": 88.0,
+    "page": 1,
+    "top": 0.4324,
+    "left": 0.0941
+  }
+]

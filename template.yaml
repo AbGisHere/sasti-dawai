@@ -1,0 +1,296 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Sasti Dawai - prescription to cheaper Jan Aushadhi generics (Phase 1 scaffold)
+
+Parameters:
+  StageName:
+    Type: String
+    Default: dev
+  LlmProvider:
+    Type: String
+    Default: gemini
+    AllowedValues: [gemini, bedrock]
+  GeminiModel:
+    Type: String
+    Default: gemini-flash-lite-latest
+  GeminiKeyParam:
+    Type: String
+    Default: /sasti-dawai/gemini-api-key
+    Description: SSM SecureString parameter NAME holding the Gemini key (value never in git)
+  BedrockModelId:
+    Type: String
+    Default: ''
+    Description: e.g. an Amazon Nova model or inference-profile id; empty disables Bedrock IAM
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+  WhatsAppParamPrefix:
+    Type: String
+    Default: /sasti-dawai/whatsapp/
+    Description: SSM prefix; must start and end with '/'
+  AllowedOrigin:
+    Type: CommaDelimitedList
+    Default: http://localhost:5173
+    Description: Comma-separated browser origins for CORS (localhost, Amplify URL, custom domain). Avoid '*'.
+
+Conditions:
+  UseBedrock: !Not [!Equals [!Ref BedrockModelId, '']]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 10
+    Environment:
+      Variables:
+        STAGE: !Ref StageName
+        LLM_PROVIDER: !Ref LlmProvider
+        GEMINI_MODEL: !Ref GeminiModel
+        GEMINI_KEY_PARAM: !Ref GeminiKeyParam
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        BEDROCK_REGION: !Ref BedrockRegion
+        WHATSAPP_PARAM_PREFIX: !Ref WhatsAppParamPrefix
+        UPLOAD_BUCKET: !Ref UploadsBucket
+        BRANDS_TABLE: !Ref BrandsTable
+        GENERICS_TABLE: !Ref GenericsTable
+        WA_MESSAGES_TABLE: !Ref WaMessagesTable
+        ALLOWED_ORIGIN: !Join [',', !Ref AllowedOrigin]
+        LOG_LEVEL: INFO
+
+Resources:
+  # ---------- Storage ----------
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteAfter1Day   # prescriptions are sensitive: keep minimal time
+            Status: Enabled
+            ExpirationInDays: 1
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: !Ref AllowedOrigin
+            AllowedMethods: [PUT]
+            AllowedHeaders: ['*']
+            MaxAge: 3000
+
+  BrandsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: family, AttributeType: S}
+        - {AttributeName: vid, AttributeType: S}
+      KeySchema:
+        - {AttributeName: family, KeyType: HASH}
+        - {AttributeName: vid, KeyType: RANGE}
+
+  GenericsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: signature, AttributeType: S}
+        - {AttributeName: drug_code, AttributeType: S}
+      KeySchema:
+        - {AttributeName: signature, KeyType: HASH}
+        - {AttributeName: drug_code, KeyType: RANGE}
+
+  WaMessagesTable:   # WhatsApp message-id dedupe (Meta retries webhooks)
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: message_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: message_id, KeyType: HASH}
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  # ---------- API ----------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigin
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+
+  # ---------- Functions ----------
+  # Build: BuildMethod=makefile (see ./Makefile) bundles functions/<name>/app.py + pipeline/
+  # + arm64 wheels into each function, excluding .venv/data/tests. Handler is always app.handler.
+  UploadFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub '${UploadsBucket.Arn}/*'
+      Events:
+        Upload:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /upload, Method: POST}
+
+  # NOTE: HTTP API integration limit is ~30s, hence Timeout 29. Phase 1 handles single-page
+  # images/PDFs synchronously (DetectDocumentText). Multi-page PDFs need async Textract
+  # (Start/GetDocumentTextDetection) which may exceed 29s -> later add GET /process/{job_id}
+  # polling route.
+  ProcessFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: app.handler
+      Timeout: 29
+      MemorySize: 1024
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub '${UploadsBucket.Arn}/*'
+            - Effect: Allow
+              Action:
+                - textract:DetectDocumentText
+                - textract:StartDocumentTextDetection
+                - textract:GetDocumentTextDetection
+              Resource: '*'   # Textract does not support resource-level permissions
+            - Effect: Allow
+              Action: ['dynamodb:GetItem', 'dynamodb:Query', 'dynamodb:BatchGetItem']
+              Resource:
+                - !GetAtt BrandsTable.Arn
+                - !GetAtt GenericsTable.Arn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GeminiKeyParam}'
+            - Effect: Allow
+              Action: kms:Decrypt   # default aws/ssm key for SecureString
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub 'ssm.${AWS::Region}.amazonaws.com'
+            - !If
+              - UseBedrock
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: '*'   # inference profiles span regions; tighten after choosing the model
+              - !Ref AWS::NoValue
+      Events:
+        Process:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /process, Method: POST}
+
+  WebhookFunction:   # Phase 3
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: app.handler
+      Environment:
+        Variables:
+          WORKER_FUNCTION_NAME: !Ref WhatsAppWorkerFunction
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: !GetAtt WhatsAppWorkerFunction.Arn
+            - Effect: Allow
+              Action: dynamodb:PutItem   # conditional put (attribute_not_exists) for dedupe
+              Resource: !GetAtt WaMessagesTable.Arn
+            - Effect: Allow
+              Action: ssm:GetParametersByPath
+              Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${WhatsAppParamPrefix}'
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${WhatsAppParamPrefix}*'
+            - Effect: Allow
+              Action: kms:Decrypt
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub 'ssm.${AWS::Region}.amazonaws.com'
+      Events:
+        Verify:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /webhook, Method: GET}
+        Receive:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /webhook, Method: POST}
+
+  WhatsAppWorkerFunction:   # Phase 3, async-invoked by WebhookFunction (InvocationType=Event)
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: app.handler
+      Timeout: 120
+      MemorySize: 1024
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0   # webhook dedupe makes retries pointless; avoid duplicate replies
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ['s3:PutObject', 's3:GetObject']
+              Resource: !Sub '${UploadsBucket.Arn}/*'
+            - Effect: Allow
+              Action:
+                - textract:DetectDocumentText
+                - textract:StartDocumentTextDetection
+                - textract:GetDocumentTextDetection
+              Resource: '*'
+            - Effect: Allow
+              Action: ['dynamodb:GetItem', 'dynamodb:Query', 'dynamodb:BatchGetItem']
+              Resource:
+                - !GetAtt BrandsTable.Arn
+                - !GetAtt GenericsTable.Arn
+            - Effect: Allow
+              Action: ['ssm:GetParameter', 'ssm:GetParametersByPath']
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GeminiKeyParam}'
+                - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${WhatsAppParamPrefix}*'
+            - Effect: Allow
+              Action: kms:Decrypt
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub 'ssm.${AWS::Region}.amazonaws.com'
+            - !If
+              - UseBedrock
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: '*'
+              - !Ref AWS::NoValue
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}'
+  UploadsBucketName:
+    Value: !Ref UploadsBucket
+  BrandsTableName:
+    Value: !Ref BrandsTable
+  GenericsTableName:
+    Value: !Ref GenericsTable
+  WaMessagesTableName:
+    Value: !Ref WaMessagesTable
