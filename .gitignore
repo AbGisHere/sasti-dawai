@@ -7,3 +7,12 @@ samconfig.toml
 node_modules/
 dist/
 data/build/
+.env.*
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+!.env.example
+.DS_Store
+*.zip
+brag-output/
+.pytest_cache/
